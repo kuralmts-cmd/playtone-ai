@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PlayTone AI — Bepul Musiqa va AI Platforma</title>
+  <style>
+    :root {
+      --bg-main: #0b0f19;
+      --bg-card: #151b2b;
+      --bg-chip: #1e263b;
+      --text-main: #f3f6ff;
+      --text-muted: #9aa5c4;
+      --accent-1: #6366f1;
+      --accent-2: #a855f7;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px 14px 96px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+    }
+
+    .app-wrap {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .page-hidden {
+      display: none !important;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 200px;
+    }
+
+    .badge-free {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+    }
+
+    .btn-ghost, .btn-primary {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: var(--bg-card);
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      border: none;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+
+    .banner-box {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(168, 85, 247, 0.22));
+      margin-bottom: 14px;
+    }
+
+    .banner-img {
+      width: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .banner-overlay {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(11, 15, 25, 0.85);
+    }
+
+    .banner-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.18);
+      color: #facc15;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    .banner-text {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .banner-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .banner-cta {
+      border: none;
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg-chip);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 14px 0 8px;
+      color: var(--text-main);
+    }
+
+    .tracks-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 16px 0 10px;
+    }
+
+    .track-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .play-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .track-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .track-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .track-artist {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 2px 0 6px;
+    }
+
+    .track-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .meta-tag {
+      background: var(--bg-chip);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .track-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-chip);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .download-btn {
+      border: none;
+      background: #22c55e;
+      color: #07130b;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11px;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 20, 35, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px;
+      z-index: 40;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <div data-home-only>
+      <header class="header">
+        <div class="brand">
+          <div class="brand-icon">PT</div>
+          <div>
+            <div class="brand-title">PlayTone AI <span class="badge-free">FREE</span></div>
+            <div class="brand-sub">Bepul musiqa va AI</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn-ghost" type="button">UZ</button>
+          <button class="btn-primary" type="button" onclick="openTracksPage()">Treklar</button>
+        </div>
+      </header>
+
+      <div class="banner-box" id="promoBanner">
+        <img
+          class="banner-img"
+          src="ads/promo-banner.jpg"
+          alt="PlayTone AI Promo"
+          onerror="this.style.display='none';"
+        />
+        <div class="banner-overlay">
+          <div>
+            <span class="banner-tag">REKLAMA</span>
+            <div class="banner-text">Flow Music AI &amp; PolyTone AI</div>
+            <div class="banner-sub">Yangi treklar va MP3 yuklab olish</div>
+          </div>
+          <button class="banner-cta" type="button" onclick="openTracksPage()">Ochish</button>
+        </div>
+      </div>
+
+      <section class="card">
+        <h2 class="card-title">AI Kayfiyat va Aqlli Qidiruv</h2>
+        <div class="search-row">
+          <input id="searchInput" class="search-input" type="text" placeholder="Masalan: sokin milliy kuy, rep" />
+          <button class="btn-primary" type="button" onclick="openTracksPage()">Qidir</button>
+        </div>
+        <div class="chip-row" id="moodChips">
+          <button class="chip active" data-mood="all" type="button">Hammasi</button>
+          <button class="chip" data-mood="Milliy" type="button">Sokin milliy</button>
+          <button class="chip" data-mood="Rep" type="button">Sho'x rep</button>
+          <button class="chip" data-mood="Türkmençe" type="button">Türkmençe</button>
+        </div>
+      </section>
+    </div>
+
+    <section id="tracks-page">
+      <div class="section-label">QO'SHIQ TILI</div>
+      <div class="chip-row" id="langChips">
+        <button class="chip active" data-lang="all" type="button">Hammasi</button>
+        <button class="chip" data-lang="O'zbekcha" type="button">O'zbekcha</button>
+        <button class="chip" data-lang="Türkmençe" type="button">Türkmençe</button>
+      </div>
+
+      <div class="section-label">JANRLAR</div>
+      <div class="chip-row" id="genreChips">
+        <button class="chip active" data-genre="all" type="button">Hammasi</button>
+        <button class="chip" data-genre="Milliy" type="button">Milliy</button>
+        <button class="chip" data-genre="Pop" type="button">Pop</button>
+        <button class="chip" data-genre="Rep" type="button">Rep</button>
+        <button class="chip" data-genre="Instrumental" type="button">Instrumental</button>
+      </div>
+
+      <div class="tracks-head">
+        <div class="section-label" style="margin:0;">Barcha bepul treklar <span id="trackCount">0</span></div>
+        <span style="font-size:12px;color:#4ade80;">100% Bepul</span>
+      </div>
+
+      <div id="tracksList"></div>
+    </section>
+  </div>
+
+  <audio id="audioPlayer" preload="none"></audio>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn" id="navHome" type="button" onclick="openHomePage()">🏠<span>Bosh sahifa</span></button>
+    <button class="nav-btn" id="navTracks" type="button" onclick="openTracksPage()">🎵<span>Treklar</span></button>
+    <button class="nav-btn" id="navFav" type="button" onclick="toggleFavFilter()">❤️<span>Sevimlilar</span></button>
+    <button class="nav-btn" id="navDl" type="button" onclick="openTracksPage()">☁️<span>Yuklash</span></button>
+  </nav>
+
+  <script>
+    const TRACKS = [
+      {
+        id: "samarqand-oqshomi",
+        title: "Samarqand Oqshomi",
+        artist: "PlayTone Milliy AI",
+        lang: "O'zbekcha",
+        genre: "Milliy",
+        duration: "0:45",
+        mp3: "audio/samarqand-oqshomi.mp3",
+        lyrics: "Oqshom tushar Samarqand uzra, rubob nolasi yangrar..."
+      },
+      {
+        id: "garagum-semaly",
+        title: "Garagum Şemaly",
+        artist: "Dutar & AI Studio",
+        lang: "Türkmençe",
+        genre: "Milliy",
+        duration: "0:48",
+        mp3: "audio/garagum-semaly.mp3",
+        lyrics: "Garagumyň ýeli öwser, dutar sesi ýüregi oýarar..."
+      }
+    ];
+
+    const state = {
+      lang: "all",
+      genre: "all",
+      query: "",
+      favOnly: false,
+      favorites: JSON.parse(localStorage.getItem("pt_favs") || "[]"),
+      playingId: null
+    };
+
+    const audio = document.getElementById("audioPlayer");
+
+    function getActivePage() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("page") === "tracks" || window.location.hash === "#tracks") {
+        return "tracks";
+      }
+      return "home";
+    }
+
+    function applyPageView() {
+      const page = getActivePage();
+      const tracksPage = document.getElementById("tracks-page");
+      const homeSections = document.querySelectorAll("[data-home-only]");
+
+      tracksPage.classList.toggle("page-hidden", page !== "tracks");
+      homeSections.forEach((el) => el.classList.toggle("page-hidden", page === "tracks"));
+
+      document.getElementById("navHome").classList.toggle("active", page === "home");
+      document.getElementById("navTracks").classList.toggle("active", page === "tracks");
+    }
+
+    function openHomePage() {
+      history.pushState(null, "", "index.html");
+      applyPageView();
+    }
+
+    function openTracksPage() {
+      window.location.hash = "#tracks";
+      applyPageView();
+    }
+
+    function toggleFav(id) {
+      if (state.favorites.includes(id)) {
+        state.favorites = state.favorites.filter((x) => x !== id);
+      } else {
+        state.favorites.push(id);
+      }
+      localStorage.setItem("pt_favs", JSON.stringify(state.favorites));
+      renderTracks();
+    }
+
+    function toggleFavFilter() {
+      state.favOnly = !state.favOnly;
+      document.getElementById("navFav").classList.toggle("active", state.favOnly);
+      openTracksPage();
+      renderTracks();
+    }
+
+    function togglePlay(id) {
+      const track = TRACKS.find((t) => t.id === id);
+      if (!track || !track.mp3) return;
+
+      if (state.playingId === id && !audio.paused) {
+        audio.pause();
+        state.playingId = null;
+      } else {
+        audio.src = track.mp3;
+        audio.play().catch(() => {});
+        state.playingId = id;
+      }
+      renderTracks();
+    }
+
+    function renderTracks() {
+      const q = state.query.trim().toLowerCase();
+      const list = TRACKS.filter((t) => {
+        if (state.lang !== "all" && t.lang !== state.lang) return false;
+        if (state.genre !== "all" && t.genre !== state.genre) return false;
+        if (state.favOnly && !state.favorites.includes(t.id)) return false;
+        if (q && !(t.title + " " + t.artist + " " + t.lang + " " + t.genre).toLowerCase().includes(q)) {
+          return false;
+        }
+        return true;
+      });
+
+      document.getElementById("trackCount").textContent = list.length;
+
+      const container = document.getElementById("tracksList");
+      container.innerHTML = list.map((t) => {
+        const isFav = state.favorites.includes(t.id);
+        const isPlaying = state.playingId === t.id && !audio.paused;
+        const downloadHtml = t.mp3
+          ? `<a class="download-btn" href="${t.mp3}" download="${t.id}.mp3">⬇ Skachat</a>`
+          : "";
+
+        return `
+          <div class="track-card">
+            <button class="play-btn" type="button" onclick="togglePlay('${t.id}')">${isPlaying ? "❚❚" : "▶"}</button>
+            <div class="track-info">
+              <p class="track-title">${t.title}</p>
+              <p class="track-artist">${t.artist}</p>
+              <div class="track-meta">
+                <span class="meta-tag">${t.lang}</span>
+                <span class="meta-tag">${t.genre}</span>
+                <span>${t.duration}</span>
+              </div>
+            </div>
+            <div class="track-actions">
+              <div class="action-row">
+                <button class="icon-btn" type="button" onclick="toggleFav('${t.id}')">${isFav ? "♥" : "♡"}</button>
+                <button class="icon-btn" type="button" onclick="alert(${JSON.stringify(t.lyrics)})">📜</button>
+              </div>
+              ${downloadHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function bindChips(containerId, key) {
+      document.querySelectorAll(`#${containerId} .chip`).forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(`#${containerId} .chip`).forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state[key] = btn.dataset[key];
+          renderTracks();
+        });
+      });
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.query = e.target.value;
+      renderTracks();
+    });
+
+    document.querySelectorAll("#moodChips .chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#moodChips .chip").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const mood = btn.dataset.mood;
+        if (mood === "all") {
+          state.genre = "all";
+          state.lang = "all";
+        } else if (mood === "Türkmençe") {
+          state.lang = "Türkmençe";
+        } else {
+          state.genre = mood;
+        }
+        renderTracks();
+      });
+    });
+
+    audio.addEventListener("ended", () => {
+      state.playingId = null;
+      renderTracks();
+    });
+
+    window.addEventListener("hashchange", applyPageView);
+    window.addEventListener("popstate", applyPageView);
+
+    bindChips("langChips", "lang");
+    bindChips("genreChips", "genre");
+    applyPageView();
+    renderTracks();
+  </script>
+</body>
+</html>
