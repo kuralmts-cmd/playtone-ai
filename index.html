@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlayTone AI</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --line: #2a2f3d;
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --accent: #4f8cff;
+      --ok: #22c55e;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 26px; }
+    .sub { color: var(--muted); margin: 0 0 20px; font-size: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    label { font-size: 13px; color: var(--muted); }
+    input, button {
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      font-size: 15px;
+      padding: 11px 13px;
+    }
+    input { background: #10131a; color: var(--text); }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: #262b38; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .status { margin-top: 10px; font-size: 14px; min-height: 20px; }
+    .ok { color: var(--ok); }
+    .err { color: var(--err); }
+    .track {
+      border-top: 1px solid var(--line);
+      padding: 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .track:first-child { border-top: none; padding-top: 0; }
+    .track-title { font-weight: 600; font-size: 16px; }
+    .track-meta { color: var(--muted); font-size: 12px; }
+    audio { width: 100%; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>PlayTone AI</h1>
+    <p class="sub">Ommaviy musiqa platformasi — tinglash hammaga ochiq, yuklash ro‘yxatdan o‘tganlar uchun</p>
+
+    <section class="card" id="authCard">
+      <h2 style="margin:0 0 12px; font-size:18px;">Kirish / Ro‘yxatdan o‘tish</h2>
+      <div class="row">
+        <label for="email">Email</label>
+        <input id="email" type="email" placeholder="siz@example.com" autocomplete="email" />
+      </div>
+      <div class="row">
+        <label for="password">Parol (kamida 6 belgi)</label>
+        <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <div class="btns">
+        <button id="loginBtn" type="button">Kirish</button>
+        <button id="signupBtn" type="button" class="secondary">Ro‘yxatdan o‘tish</button>
+      </div>
+      <div id="authStatus" class="status"></div>
+    </section>
+
+    <section class="card hidden" id="uploadCard">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
+        <div id="userInfo" class="track-meta"></div>
+        <button id="logoutBtn" type="button" class="secondary">Chiqish</button>
+      </div>
+      <form id="uploadForm">
+        <div class="row">
+          <label for="title">Trek nomi</label>
+          <input id="title" type="text" placeholder="Masalan: Xorazm Trap Mix" required />
+        </div>
+        <div class="row">
+          <label for="artist">Ijrochi / Muallif</label>
+          <input id="artist" type="text" placeholder="Masalan: PlayTone AI" />
+        </div>
+        <div class="row">
+          <label for="audioFile">Audio fayl (MP3, WAV, OGG)</label>
+          <input id="audioFile" type="file" accept="audio/*" required />
+        </div>
+        <button id="uploadBtn" type="submit">Yuklash</button>
+        <div id="status" class="status"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2 style="margin:0 0 12px; font-size:18px;">Treklar ro‘yxati</h2>
+      <div id="tracksList">Yuklanmoqda...</div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://jwhzwxxboskyvoecunnh.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_WRJp7pOqlFnEaDZkbyy6Gw_b4Frgzax";
+    const BUCKET = "audio";
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    const authCard = document.getElementById("authCard");
+    const uploadCard = document.getElementById("uploadCard");
+    const userInfo = document.getElementById("userInfo");
+    const authStatus = document.getElementById("authStatus");
+
+    const emailEl = document.getElementById("email");
+    const passwordEl = document.getElementById("password");
+    const loginBtn = document.getElementById("loginBtn");
+    const signupBtn = document.getElementById("signupBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    const form = document.getElementById("uploadForm");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const statusEl = document.getElementById("status");
+    const tracksList = document.getElementById("tracksList");
+
+    let currentUser = null;
+
+    function setAuthStatus(msg, type = "") {
+      authStatus.textContent = msg;
+      authStatus.className = `status ${type}`;
+    }
+
+    function setStatus(msg, type = "") {
+      statusEl.textContent = msg;
+      statusEl.className = `status ${type}`;
+    }
+
+    function sanitizeFileName(name) {
+      return name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderAuthState() {
+      if (currentUser) {
+        authCard.classList.add("hidden");
+        uploadCard.classList.remove("hidden");
+        userInfo.textContent = `Kirildi: ${currentUser.email || currentUser.id}`;
+      } else {
+        authCard.classList.remove("hidden");
+        uploadCard.classList.add("hidden");
+        userInfo.textContent = "";
+      }
+    }
+
+    loginBtn.addEventListener("click", async () => {
+      const email = emailEl.value.trim();
+      const password = passwordEl.value;
+      if (!email || !password) return setAuthStatus("Email va parolni kiriting.", "err");
+      loginBtn.disabled = true;
+      setAuthStatus("Kirilmoqda...");
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      loginBtn.disabled = false;
+      if (error) setAuthStatus(`Xato: ${error.message}`, "err");
+      else setAuthStatus("Muvaffaqiyatli kirdingiz!", "ok");
+    });
+
+    signupBtn.addEventListener("click", async () => {
+      const email = emailEl.value.trim();
+      const password = passwordEl.value;
+      if (!email || password.length < 6) {
+        return setAuthStatus("Email va kamida 6 belgili parol kiriting.", "err");
+      }
+      signupBtn.disabled = true;
+      setAuthStatus("Ro‘yxatdan o‘tkazilmoqda...");
+      const { error } = await supabase.auth.signUp({ email, password });
+      signupBtn.disabled = false;
+      if (error) {
+        setAuthStatus(`Xato: ${error.message}`, "err");
+      } else {
+        setAuthStatus("Akkaunt yaratildi! Email tasdiqlash yoqilgan bo‘lsa, pochtangizni tekshiring.", "ok");
+      }
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      await supabase.auth.signOut();
+      setStatus("");
+    });
+
+    async function loadTracks() {
+      const { data, error } = await supabase
+        .from("tracks")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        tracksList.innerHTML = `<div class="err">Ro‘yxatni o‘qishda xato: ${error.message}</div>`;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        tracksList.innerHTML = `<div class="track-meta">Hali treklar yuklanmagan.</div>`;
+        return;
+      }
+
+      tracksList.innerHTML = data.map((t) => {
+        const audioUrl = t.audio_url || supabase.storage.from(BUCKET).getPublicUrl(t.file_path || "").data.publicUrl;
+        const safeTitle = escapeHtml(t.title || "Nomsiz trek");
+        const safeArtist = escapeHtml(t.artist || "Noma’lum ijrochi");
+        const dateStr = t.created_at ? new Date(t.created_at).toLocaleString("uz-UZ") : "";
+        return `
+          <div class="track">
+            <div class="track-title">${safeTitle}</div>
+            <div class="track-meta">${safeArtist}${dateStr ? " • " + dateStr : ""}</div>
+            <audio controls preload="none" src="${audioUrl}"></audio>
+          </div>
+        `;
+      }).join("");
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) {
+        return setStatus("Avval tizimga kiring.", "err");
+      }
+
+      const title = document.getElementById("title").value.trim();
+      const artist = document.getElementById("artist").value.trim();
+      const file = document.getElementById("audioFile").files[0];
+      if (!title || !file) return;
+
+      uploadBtn.disabled = true;
+      setStatus("Audio fayl yuklanmoqda...");
+
+      try {
+        const filePath = `${currentUser.id}/${Date.now()}_${sanitizeFileName(file.name)}`;
+
+        const { error: uploadError } = await supabase.storage
+          .from(BUCKET)
+          .upload(filePath, file, {
+            cacheControl: "3600",
+            upsert: false,
+            contentType: file.type || "audio/mpeg",
+          });
+
+        if (uploadError) throw uploadError;
+
+        const { data: pubData } = supabase.storage.from(BUCKET).getPublicUrl(filePath);
+        const audioUrl = pubData.publicUrl;
+
+        setStatus("Ma’lumotlar bazasiga yozilmoqda...");
+
+        const { error: insertError } = await supabase
+          .from("tracks")
+          .insert([{
+            title,
+            artist: artist || "PlayTone AI",
+            audio_url: audioUrl,
+            file_path: filePath,
+            user_id: currentUser.id,
+          }]);
+
+        if (insertError) throw insertError;
+
+        form.reset();
+        setStatus("Trek muvaffaqiyatli yuklandi!", "ok");
+        await loadTracks();
+      } catch (err) {
+        setStatus(`Xato: ${err.message || err}`, "err");
+      } finally {
+        uploadBtn.disabled = false;
+      }
+    });
+
+    const { data: sessionData } = await supabase.auth.getSession();
+    currentUser = sessionData.session?.user || null;
+    renderAuthState();
+    loadTracks();
+
+    supabase.auth.onAuthStateChange((_event, session) => {
+      currentUser = session?.user || null;
+      renderAuthState();
+    });
+  </script>
+</body>
+</html>
