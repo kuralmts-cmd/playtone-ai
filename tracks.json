@@ -1,0 +1,10 @@
+[
+  {
+    "id": "track_1",
+    "title": "Xorazm Rubobi",
+    "artist": "PlayTone AI • Sokin milliy",
+    "cat": "folk",
+    "audioUrl": "./audio/track1.mp3",
+    "coverUrl": "./covers/track1.jpg"
+  }
+]
