@@ -407,7 +407,7 @@
     </section>
   </div>
 
-  <div class="mini-player">
+  <div class="mini-player" id="miniPlayer">
     <div class="mp-cover" id="mpCover">♪</div>
     <div class="mp-info">
       <div class="mp-title" id="mpTitle">Trek tanlanmagan</div>
@@ -807,6 +807,10 @@
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       const view = document.getElementById("view-" + tab);
       if (view) view.classList.add("active");
+      const miniPlayer = document.getElementById("miniPlayer");
+      if (miniPlayer) {
+        miniPlayer.style.display = (tab === "home" || tab === "tracks" || tab === "favs") ? "flex" : "none";
+      }
       const btn = document.querySelector('.nav-btn[data-tab="' + tab + '"]');
       if (btn) btn.classList.add("active");
       if (tab === "tracks" || tab === "home") renderAllTracks();
