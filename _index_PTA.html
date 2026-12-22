@@ -4,7 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PlayTone AI — FREE</title>
-  <style>
+  <style>body:has(#view-home.active) .mini-player,
+body:has(#view-upload.active) .mini-player,
+body:has(#view-chat.active) .mini-player {
+  display: none;
+}
     :root {
       --bg: #07090f;
       --card: #121520;
