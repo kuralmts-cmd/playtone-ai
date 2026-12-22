@@ -28,7 +28,7 @@
         var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 168px;
+      padding-bottom: 184px;
     }
     .app {
       max-width: 520px;
@@ -189,7 +189,10 @@
       border: 1px solid var(--line);
       border-radius: 20px;
       padding: 10px 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      display: grid;
+      grid-template-columns: 46px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px 10px;
       box-shadow: 0 12px 30px rgba(0,0,0,0.45);
       z-index: 30;
     }
@@ -203,6 +206,27 @@
     .mp-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .mp-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .mp-controls { display: flex; align-items: center; gap: 8px; }
+    .mp-progress {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+    }
+    .mp-time, .mp-percent {
+      color: var(--muted);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .mp-progress input {
+      width: 100%;
+      margin: 0;
+      accent-color: var(--accent-2);
+      cursor: pointer;
+    }
+    .mp-progress input:disabled { cursor: default; }
+    #audioEl { display: none; }
     .icon-circle {
       width: 38px; height: 38px; border-radius: 50%;
       border: 1px solid var(--line);
@@ -399,7 +423,12 @@
     </div>
     <div class="mp-controls">
       <button class="icon-circle" id="micBtn" title="Qidiruv">🎤</button>
-      <button class="play-circle" id="playToggleBtn" title="Ijro / Pauza">▶</button>
+      <button class="play-circle" id="playToggleBtn" title="Ijro" aria-label="Ijro">▶</button>
+    </div>
+    <div class="mp-progress">
+      <span class="mp-time" id="mpTime">0:00 / 0:00</span>
+      <input id="progressRange" type="range" min="0" max="1000" value="0" disabled aria-label="Trek ijrosi" />
+      <span class="mp-percent" id="mpPercent">0%</span>
     </div>
     <audio id="audioEl" preload="metadata"></audio>
   </div>
@@ -490,6 +519,12 @@
         mpIdleTitle: "Trek tanlanmagan",
         mpIdleSub: "PlayTone AI Pleyer",
         noAudioAlert: "Bu demo trekda hali MP3 URL yo‘q. Yuklash bo‘limidan MP3 tanlang yoki URL kiriting.",
+        playLabel: "Ijro",
+        pauseLabel: "Pauza",
+        seekLabel: "Trek ijrosi",
+        playError: "Trekni ijro qilib bo‘lmadi. Audio manzilini tekshiring.",
+        titleRequired: "Avval trek nomini kiriting.",
+        audioRequired: "Ommaviy trek uchun MP3 URL kiriting.",
         copied: "Nusxalandi!",
         navHome: "Bosh",
         navTracks: "Treklar",
@@ -540,6 +575,12 @@
         mpIdleTitle: "Aýdym saýlanmadyk",
         mpIdleSub: "PlayTone AI Pleýer",
         noAudioAlert: "Bu demo aýdymda MP3 salgysy ýok.",
+        playLabel: "Oýnat",
+        pauseLabel: "Arakesme",
+        seekLabel: "Aýdymyň ýerine geç",
+        playError: "Aýdym açylmady. Audio salgysyny barlaň.",
+        titleRequired: "Ilki aýdymyň adyny ýazyň.",
+        audioRequired: "Köpçülik aýdymy üçin MP3 salgysyny ýazyň.",
         copied: "Göçürildi!",
         navHome: "Baş",
         navTracks: "Aýdymlar",
@@ -590,6 +631,12 @@
         mpIdleTitle: "Трек не выбран",
         mpIdleSub: "Плеер PlayTone AI",
         noAudioAlert: "У этого демо-трека пока нет ссылки на MP3.",
+        playLabel: "Воспроизвести",
+        pauseLabel: "Пауза",
+        seekLabel: "Позиция трека",
+        playError: "Не удалось воспроизвести трек. Проверьте ссылку на аудио.",
+        titleRequired: "Сначала укажите название трека.",
+        audioRequired: "Укажите MP3-ссылку для публичного трека.",
         copied: "Скопировано!",
         navHome: "Главная",
         navTracks: "Треки",
@@ -640,6 +687,12 @@
         mpIdleTitle: "Parça seçilmedi",
         mpIdleSub: "PlayTone AI Oynatıcı",
         noAudioAlert: "Bu demo parçanın MP3 adresi henüz yok.",
+        playLabel: "Oynat",
+        pauseLabel: "Duraklat",
+        seekLabel: "Parça konumu",
+        playError: "Parça çalınamadı. Ses bağlantısını kontrol edin.",
+        titleRequired: "Önce parça adını girin.",
+        audioRequired: "Genel parça için MP3 bağlantısı girin.",
         copied: "Kopyalandı!",
         navHome: "Ana sayfa",
         navTracks: "Parçalar",
@@ -690,6 +743,12 @@
         mpIdleTitle: "No track selected",
         mpIdleSub: "PlayTone AI Player",
         noAudioAlert: "This demo track has no MP3 URL yet.",
+        playLabel: "Play",
+        pauseLabel: "Pause",
+        seekLabel: "Track position",
+        playError: "Could not play this track. Check the audio URL.",
+        titleRequired: "Enter a track title first.",
+        audioRequired: "Enter an MP3 URL for a public track.",
         copied: "Copied!",
         navHome: "Home",
         navTracks: "Tracks",
@@ -706,6 +765,9 @@
     const mpTitle = document.getElementById("mpTitle");
     const mpSub = document.getElementById("mpSub");
     const playToggleBtn = document.getElementById("playToggleBtn");
+    const progressRange = document.getElementById("progressRange");
+    const mpTime = document.getElementById("mpTime");
+    const mpPercent = document.getElementById("mpPercent");
     const homeTracksContainer = document.getElementById("homeTracksContainer");
     const tracksContainer = document.getElementById("tracksContainer");
     const favsContainer = document.getElementById("favsContainer");
@@ -750,6 +812,8 @@
       langBtn.textContent = currentLang.toUpperCase();
       document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
       document.querySelectorAll("[data-i18n-placeholder]").forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+      progressRange.setAttribute("aria-label", t("seekLabel"));
+      playToggleBtn.setAttribute("aria-label", t(audioEl.paused ? "playLabel" : "pauseLabel"));
       if (!activeId) {
         mpTitle.textContent = t("mpIdleTitle");
         mpSub.textContent = t("mpIdleSub");
@@ -793,6 +857,41 @@
       }
     }
 
+    function formatTime(seconds) {
+      if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+      const minutes = Math.floor(seconds / 60);
+      const remainder = Math.floor(seconds % 60).toString().padStart(2, "0");
+      return minutes + ":" + remainder;
+    }
+
+    function updatePlayerProgress() {
+      const duration = audioEl.duration;
+      const hasDuration = Number.isFinite(duration) && duration > 0;
+      const ratio = hasDuration ? Math.min(audioEl.currentTime / duration, 1) : 0;
+      const percent = Math.round(ratio * 100);
+      progressRange.disabled = !hasDuration;
+      progressRange.value = String(Math.round(ratio * Number(progressRange.max)));
+      mpTime.textContent = formatTime(audioEl.currentTime) + " / " + formatTime(duration);
+      mpPercent.textContent = percent + "%";
+    }
+
+    function setPlaybackButton(isPlaying) {
+      playToggleBtn.textContent = isPlaying ? "⏸" : "▶";
+      playToggleBtn.setAttribute("aria-label", t(isPlaying ? "pauseLabel" : "playLabel"));
+      playToggleBtn.title = t(isPlaying ? "pauseLabel" : "playLabel");
+    }
+
+    function showPlaybackError() {
+      setPlaybackButton(false);
+      mpSub.textContent = t("playError");
+    }
+
+    function requestPlayback() {
+      audioEl.play().catch(error => {
+        if (error.name !== "AbortError") showPlaybackError();
+      });
+    }
+
     function playTrack(id) {
       const tr = tracks.find(x => x.id === id);
       if (!tr) return;
@@ -801,12 +900,18 @@
       mpSub.textContent = tr.artist;
       setMiniPlayerCover(tr.coverUrl);
       if (!tr.audioUrl) {
+        audioEl.pause();
+        audioEl.removeAttribute("src");
+        audioEl.load();
+        setPlaybackButton(false);
+        updatePlayerProgress();
         alert(t("noAudioAlert"));
-        return;
+      } else {
+        audioEl.pause();
+        audioEl.src = tr.audioUrl;
+        audioEl.load();
+        requestPlayback();
       }
-      audioEl.src = tr.audioUrl;
-      audioEl.play().catch(() => {});
-      playToggleBtn.textContent = "⏸";
       renderAllTracks();
       renderFavs();
     }
@@ -850,7 +955,7 @@
       const list = filteredTracks();
       const emptyHtml = '<p class="muted">' + escapeHtml(t("noTracks")) + "</p>";
       tracksContainer.innerHTML = list.length ? list.map(trackItemHtml).join("") : emptyHtml;
-      homeTracksContainer.innerHTML = tracks.length ? tracks.slice(0, 6).map(trackItemHtml).join("") : emptyHtml;
+      homeTracksContainer.innerHTML = list.length ? list.slice(0, 6).map(trackItemHtml).join("") : emptyHtml;
     }
 
     function renderFavs() {
@@ -892,10 +997,19 @@
 
     document.getElementById("addPublicTrackBtn").addEventListener("click", () => {
       const title = document.getElementById("trackTitleInput").value.trim();
-      if (!title) return;
+      if (!title) {
+        alert(t("titleRequired"));
+        document.getElementById("trackTitleInput").focus();
+        return;
+      }
       const artist = document.getElementById("trackArtistInput").value.trim() || "PlayTone AI";
       const cat = document.getElementById("trackCatInput").value;
       const audioUrl = document.getElementById("trackAudioUrlInput").value.trim();
+      if (!audioUrl) {
+        alert(t("audioRequired"));
+        document.getElementById("trackAudioUrlInput").focus();
+        return;
+      }
       const coverUrl = document.getElementById("trackCoverUrlInput").value.trim() || pickedCoverDataUrl;
       const id = "pub_" + Date.now();
       tracks.unshift({ id, title, artist, cat, audioUrl, coverUrl });
@@ -927,12 +1041,35 @@
 
     playToggleBtn.addEventListener("click", () => {
       if (!audioEl.src) { switchTab("tracks"); return; }
-      if (audioEl.paused) { audioEl.play().catch(() => {}); playToggleBtn.textContent = "⏸"; }
-      else { audioEl.pause(); playToggleBtn.textContent = "▶"; }
+      if (audioEl.paused) requestPlayback();
+      else audioEl.pause();
     });
-    audioEl.addEventListener("ended", () => { playToggleBtn.textContent = "▶"; });
+    audioEl.addEventListener("play", () => {
+      setPlaybackButton(true);
+      const activeTrack = tracks.find(track => track.id === activeId);
+      if (activeTrack) mpSub.textContent = activeTrack.artist;
+    });
+    audioEl.addEventListener("pause", () => setPlaybackButton(false));
+    audioEl.addEventListener("ended", () => setPlaybackButton(false));
+    audioEl.addEventListener("error", showPlaybackError);
+    ["durationchange", "loadedmetadata", "timeupdate", "seeked"].forEach(eventName => {
+      audioEl.addEventListener(eventName, updatePlayerProgress);
+    });
+    progressRange.addEventListener("input", () => {
+      if (Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+        audioEl.currentTime = (Number(progressRange.value) / Number(progressRange.max)) * audioEl.duration;
+        updatePlayerProgress();
+      }
+    });
 
     document.getElementById("searchBtn").addEventListener("click", () => { switchTab("tracks"); renderAllTracks(); });
+    searchInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        switchTab("tracks");
+        renderAllTracks();
+      }
+    });
 
     document.getElementById("catRow").addEventListener("click", (e) => {
       const btn = e.target.closest(".cat");
