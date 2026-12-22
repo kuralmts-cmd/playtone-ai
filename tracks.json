@@ -5,6 +5,14 @@
     "artist": "PlayTone AI • Sokin milliy",
     "cat": "folk",
     "audioUrl": "./audio/track1.mp3",
-    "coverUrl": "./covers/track1.jpg"
+    "coverUrl": ""
+  },
+  {
+    "id": "track_2",
+    "title": "Tungi Shahar Beat",
+    "artist": "PlayTone AI • Sho'x rep",
+    "cat": "rap",
+    "audioUrl": "./audio/track2.mp3",
+    "coverUrl": ""
   }
 ]
