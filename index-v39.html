@@ -185,34 +185,43 @@
     let tracks = [];
     let activeIndex = -1;
     let currentRoom = getRoomFromUrl();
+    const rooms = ["f_self", "studio", "release"];
 
     function getRoomFromUrl() {
       const params = new URLSearchParams(window.location.search);
-      return params.get("room") || "f_self";
+      const room = params.get("room");
+      return rooms.includes(room) ? room : "f_self";
     }
 
     function setRoomUrl(room) {
+      if (!rooms.includes(room)) room = "f_self";
       currentRoom = room;
       roomSelect.value = room;
       roomBadge.textContent = "Xona: " + room;
       try {
         const url = new URL(window.location.href);
         url.searchParams.set("room", room);
-        window.history.replaceState({}, "", url.pathname + url.search);
+        window.history.replaceState({}, "", url.pathname + url.search + url.hash);
       } catch (_) {}
       renderMessages();
     }
 
     function loadMessages() {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_PREFIX + "room_" + currentRoom) || "[]");
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_PREFIX + "room_" + currentRoom) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
       } catch (_) {
         return [];
       }
     }
 
     function saveMessages(list) {
-      localStorage.setItem(STORAGE_PREFIX + "room_" + currentRoom, JSON.stringify(list));
+      try {
+        localStorage.setItem(STORAGE_PREFIX + "room_" + currentRoom, JSON.stringify(list));
+        return true;
+      } catch (_) {
+        return false;
+      }
     }
 
     function renderMessages() {
@@ -270,7 +279,10 @@
     window.__playTrack = selectTrack;
 
     audioInput.addEventListener("change", (e) => {
-      const files = Array.from(e.target.files || []);
+      const files = Array.from(e.target.files || []).filter(file =>
+        file.type.startsWith("audio/") ||
+        /\.(mp3|wav|m4a|aac|ogg|flac|opus)$/i.test(file.name)
+      );
       if (!files.length) return;
       const startIdx = tracks.length;
       files.forEach(file => {
@@ -284,6 +296,17 @@
       });
       renderTracks();
       if (activeIndex === -1) selectTrack(startIdx);
+      e.target.value = "";
+    });
+
+    audioPlayer.addEventListener("error", () => {
+      if (activeIndex >= 0) {
+        trackArtistEl.textContent = "Faylni o‘ynab bo‘lmadi";
+      }
+    });
+
+    window.addEventListener("beforeunload", () => {
+      tracks.forEach(track => URL.revokeObjectURL(track.url));
     });
 
     document.getElementById("switchRoomBtn").addEventListener("click", () => {
@@ -300,9 +323,12 @@
       if (!text) return;
       const list = loadMessages();
       list.push({ text, time: new Date().toLocaleTimeString() });
-      saveMessages(list);
-      msgInput.value = "";
-      renderMessages();
+      if (saveMessages(list)) {
+        msgInput.value = "";
+        renderMessages();
+      } else {
+        alert("Brauzer xotirasiga yozib bo‘lmadi.");
+      }
     });
 
     document.getElementById("shazamBtn").addEventListener("click", () => {
