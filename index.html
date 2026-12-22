@@ -16,7 +16,6 @@
       --accent-2: #38bdf8;
       --pink: #ec4899;
       --green: #22c55e;
-      --err: #ef4444;
       --radius: 20px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -237,26 +236,11 @@
     .nav-btn.active { color: #fff; }
     .nav-btn .ico { font-size: 17px; }
     .muted { color: var(--muted); font-size: 13px; margin: 0; }
-    input[type="text"], input[type="email"], input[type="password"], select {
+    input[type="text"], select {
       width: 100%; background: #0d1019; border: 1px solid var(--line);
       border-radius: 12px; color: var(--text); padding: 10px 12px; font-size: 14px;
     }
     .form-grid { display: grid; gap: 10px; }
-    .tabs {
-      display: inline-flex;
-      background: #0d1019;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 3px;
-      gap: 3px;
-      width: fit-content;
-    }
-    .tab-btn {
-      border: none; background: transparent; color: var(--muted);
-      border-radius: 9px; padding: 7px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
-    }
-    .tab-btn.active { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; }
-    .auth-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .status-box {
       background: rgba(34,197,94,0.1);
       border: 1px solid rgba(34,197,94,0.28);
@@ -266,12 +250,6 @@
       font-size: 12px;
       line-height: 1.45;
     }
-    .status-box.err {
-      background: rgba(239,68,68,0.12);
-      border-color: rgba(239,68,68,0.35);
-      color: #fecaca;
-    }
-    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -291,32 +269,14 @@
         </div>
       </div>
       <div class="top-actions">
-        <button class="chip-btn" id="authTopBtn" type="button">Kirish</button>
-        <button class="chip-btn" id="langBtn" type="button">UZ</button>
+        <button class="chip-btn" id="langBtn">UZ</button>
         <button class="primary-pill" data-i18n="topTracks" onclick="switchTab('tracks')">Treklar</button>
       </div>
     </header>
 
-    <!-- Umumiy Kirish / Ro'yxatdan o'tish oynasi -->
-    <section class="card hidden" id="authCard">
-      <div class="auth-row">
-        <div class="tabs">
-          <button type="button" class="tab-btn active" id="tabLogin">Kirish</button>
-          <button type="button" class="tab-btn" id="tabSignup">Ro‘yxatdan o‘tish</button>
-        </div>
-        <button type="button" class="chip-btn" id="closeAuthBtn">Mehmon</button>
-      </div>
-      <form id="authForm" class="form-grid">
-        <input id="authEmail" type="email" placeholder="Email (siz@example.com)" required />
-        <input id="authPassword" type="password" placeholder="Parol (kamida 6 belgi)" minlength="6" required />
-        <button type="submit" class="primary-pill" id="authSubmitBtn" style="padding:11px;">Kirish</button>
-      </form>
-      <div id="authMsg" class="muted"></div>
-    </section>
-
     <main id="view-home" class="view active">
       <section class="hero">
-        <div class="eyebrow" data-i18n="eyebrow">FLOW MUSIC • OMMAVIY KATALOG</div>
+        <div class="eyebrow" data-i18n="eyebrow">FLOW MUSIC • OMMaviy KATALOG</div>
         <div class="hero-row">
           <div>
             <h1 data-i18n="heroTitle">Birga Yarat, Birga Tarqat — Pop &amp; Rubob</h1>
@@ -375,13 +335,8 @@
 
     <section id="view-upload" class="view">
       <div class="card">
-        <div class="auth-row">
-          <h2 data-i18n="uploadTitle">Ommaviy trek qo‘shish (Audio + Rasm)</h2>
-          <button type="button" class="chip-btn hidden" id="logoutBtn">Chiqish</button>
-        </div>
-        <div id="sessionBanner" class="status-box">
-          Supabase’ga yuklash uchun yuqoridagi <b>Kirish</b> tugmasi orqali kiring. Tinglash barchaga ochiq.
-        </div>
+        <h2 data-i18n="uploadTitle">Ommaviy trek qo‘shish (Audio + Rasm)</h2>
+        <p class="muted" data-i18n="uploadDesc">Hamma ko‘rishi uchun GitHub’dagi audio va muqova rasm havolasini kiriting yoki JSON katalog eksport qiling.</p>
         <div class="form-grid">
           <input id="trackTitleInput" type="text" placeholder="Qo‘shiq nomi (masalan: Xorazm Rubobi)" />
           <input id="trackArtistInput" type="text" placeholder="Ijrochi / Janr (masalan: PlayTone AI • Sokin milliy)" />
@@ -390,8 +345,8 @@
             <option value="rap">Sho'x rep</option>
             <option value="tm">Türkmençe</option>
           </select>
-          <input id="trackAudioUrlInput" type="text" placeholder="MP3 URL (ixtiyoriy, fayl tanlansa avtomatik yuklanadi)" />
-          <input id="trackCoverUrlInput" type="text" placeholder="Muqova rasm URL (ixtiyoriy, fayl tanlansa avtomatik yuklanadi)" />
+          <input id="trackAudioUrlInput" type="text" placeholder="MP3 URL (masalan: ./audio/track1.mp3)" />
+          <input id="trackCoverUrlInput" type="text" placeholder="Muqova rasm URL (masalan: ./covers/track1.jpg)" />
           <div class="action-grid">
             <label class="tool-btn" style="cursor:pointer;">
               <span data-i18n="pickCover">🖼️ Rasm tanlash</span>
@@ -399,13 +354,15 @@
             </label>
             <label class="tool-btn" style="cursor:pointer;">
               <span data-i18n="pickAudio">🎵 MP3 tanlash</span>
-              <input id="audioInput" type="file" accept="audio/*" hidden />
+              <input id="audioInput" type="file" accept="audio/*" multiple hidden />
             </label>
           </div>
-          <button class="primary-pill" id="addPublicTrackBtn" style="padding:12px;" data-i18n="addPublicBtn">+ Supabase / Katalogga yuklash</button>
+          <button class="primary-pill" id="addPublicTrackBtn" style="padding:12px;" data-i18n="addPublicBtn">+ Katalogga qo‘shish</button>
           <button class="tool-btn" id="exportJsonBtn" data-i18n="exportJsonBtn">📋 tracks.json ni nusxalash (GitHub uchun)</button>
         </div>
-        <div class="status-box" id="uploadStatus">Tayyor.</div>
+        <div class="status-box" id="publicHint" data-i18n="publicHint">
+          Muhim: Telefondan tanlangan fayllar faqat shu qurilmada vaqtincha ochiladi. Barcha foydalanuvchilar rasm va MP3 bilan ko‘rishi uchun rasmlar va MP3 fayllarni GitHub omboriga (masalan, covers/ va audio/ papkasiga) yuklab, tracks.json ga ulashingiz kerak.
+        </div>
         <div class="action-grid">
           <button class="tool-btn" id="tiktokBtn" data-i18n="tiktokBtn">🎵 TikTok qidiruv</button>
           <button class="tool-btn" id="shareBtn" data-i18n="shareBtn">🔗 Havolani nusxalash</button>
@@ -465,8 +422,593 @@
     </button>
   </nav>
 
-  <script type="module">
-    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+  <script>
+    const STORAGE_KEY = "playtone_public_v1_";
+    const LANGS = ["uz", "ru", "tr", "tm", "en"];
 
-    const SUPABASE_URL = "https://jwhzwxxboskyvoecunnh.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishab
+    // Ommaviy katalog (GitHub Pages'dagi ./tracks.json bo'lsa avtomatik yuklanadi)
+    const DEFAULT_TRACKS = [
+      {
+        id: "demo_1",
+        title: "Xorazm Rubobi (Demo)",
+        artist: "PlayTone AI • Sokin milliy",
+        cat: "folk",
+        audioUrl: "",
+        coverUrl: ""
+      },
+      {
+        id: "demo_2",
+        title: "Tungi Shahar Beat (Demo)",
+        artist: "PlayTone AI • Sho'x rep",
+        cat: "rap",
+        audioUrl: "",
+        coverUrl: ""
+      }
+    ];
+
+    const I18N = {
+      uz: {
+        htmlLang: "uz",
+        topTracks: "Treklar",
+        eyebrow: "FLOW MUSIC • OMMAVIY KATALOG",
+        heroTitle: "Birga Yarat, Birga Tarqat — Pop & Rubob",
+        heroSub: "Muqovali treklar ommaviy katalogda • Har kim kirib tinglashi mumkin",
+        goSite: "Saytga o‘t",
+        page2: "2-sahifa",
+        aiSearchTitle: "AI Kayfiyat va Aqlli Qidiruv",
+        searchPh: "Masalan: sokin milliy kuy, rep",
+        searchBtn: "Qidir",
+        catAll: "Hammasi",
+        catFolk: "Sokin milliy",
+        catRap: "Sho'x rep",
+        catTm: "Türkmençe",
+        shazamBtn: "🎧 Shazam qidiruv",
+        createBtn: "✨ Trek & rasm qo‘sh",
+        featuredTitle: "Ommaviy treklar",
+        tracksTitle: "Treklar ro‘yxati",
+        noTracks: "Mos trek topilmadi.",
+        favsTitle: "Sevimli treklar",
+        noFavs: "Sevimlilarga qo‘shilgan treklar yo‘q.",
+        uploadTitle: "Ommaviy trek qo‘shish (Audio + Rasm)",
+        uploadDesc: "Hamma ko‘rishi uchun GitHub’dagi audio va muqova rasm havolasini kiriting yoki JSON katalog eksport qiling.",
+        pickCover: "🖼️ Rasm tanlash",
+        pickAudio: "🎵 MP3 tanlash",
+        addPublicBtn: "+ Katalogga qo‘shish",
+        exportJsonBtn: "📋 tracks.json ni nusxalash (GitHub uchun)",
+        publicHint: "Muhim: Telefondan tanlangan fayllar faqat shu qurilmada vaqtincha ochiladi. Barcha foydalanuvchilar rasm va MP3 bilan ko‘rishi uchun rasmlar va MP3 fayllarni GitHub omboriga (masalan, covers/ va audio/ papkasiga) yuklab, tracks.json ga ulashingiz kerak.",
+        tiktokBtn: "🎵 TikTok qidiruv",
+        shareBtn: "🔗 Havolani nusxalash",
+        chatTitle: "Chat va g‘oyalar",
+        roomPublic: "public — Ommaviy xona",
+        roomSelf: "f_self — Shaxsiy eslatma",
+        roomStudio: "studio — Musiqa studiyasi",
+        roomRelease: "release — Relizlar",
+        roomGo: "O‘tish",
+        msgPh: "Qo‘shiq matni yoki g‘oya yozing...",
+        sendBtn: "Yuborish",
+        noMsgs: "Bu xonada hali yozuv yo‘q.",
+        mpIdleTitle: "Trek tanlanmagan",
+        mpIdleSub: "PlayTone AI Pleyer",
+        noAudioAlert: "Bu demo trekda hali MP3 URL yo‘q. Yuklash bo‘limidan MP3 tanlang yoki URL kiriting.",
+        copied: "Nusxalandi!",
+        navHome: "Bosh",
+        navTracks: "Treklar",
+        navFavs: "Sevimli",
+        navUpload: "Yuklash",
+        navChat: "Chat"
+      },
+      tm: {
+        htmlLang: "tk",
+        topTracks: "Aýdymlar",
+        eyebrow: "FLOW MUSIC • KÖPÇÜLIK KATALOGY",
+        heroTitle: "Bile Döret, Bile Ýaýrat — Pop & Dutary",
+        heroSub: "Daşky suratly aýdymlar katalogda • Ähli adam diňläp biler",
+        goSite: "Saýta geç",
+        page2: "2-nji sahypa",
+        aiSearchTitle: "AI Keýp we Akylly Gözleg",
+        searchPh: "Mysal: asuda milli saz, rep",
+        searchBtn: "Gözle",
+        catAll: "Ählisi",
+        catFolk: "Asuda milli",
+        catRap: "Şadyýan rep",
+        catTm: "Türkmençe",
+        shazamBtn: "🎧 Shazam gözleg",
+        createBtn: "✨ Aýdym we surat goş",
+        featuredTitle: "Köpçülik aýdymlary",
+        tracksTitle: "Aýdymlaryň sanawy",
+        noTracks: "Aýdym tapylmady.",
+        favsTitle: "Halanýan aýdymlar",
+        noFavs: "Halanýanlara goşulan aýdym ýok.",
+        uploadTitle: "Köpçülik aýdymy goşmak (Audio + Surat)",
+        uploadDesc: "Hemmä görünmegi üçin GitHub-daky audio we surat salgysyny ýazyň ýa-da JSON eksport ediň.",
+        pickCover: "🖼️ Surat saýla",
+        pickAudio: "🎵 MP3 saýla",
+        addPublicBtn: "+ Kataloga goş",
+        exportJsonBtn: "📋 tracks.json göçür (GitHub üçin)",
+        publicHint: "Möhüm: Telefondan saýlanan faýllar diňe şu enjamda wagtlaýyn açylýar. Hemmä görünmegi üçin faýllary GitHub-a ýükläň.",
+        tiktokBtn: "🎵 TikTok gözleg",
+        shareBtn: "🔗 Salgyny göçür",
+        chatTitle: "Çat we pikirler",
+        roomPublic: "public — Köpçülik otagy",
+        roomSelf: "f_self — Şahsy bellik",
+        roomStudio: "studio — Saz studiýasy",
+        roomRelease: "release — Çykyşlar",
+        roomGo: "Geç",
+        msgPh: "Aýdym sözi ýa-da pikir ýazyň...",
+        sendBtn: "Ugrat",
+        noMsgs: "Bu otagda entek ýazgy ýok.",
+        mpIdleTitle: "Aýdym saýlanmadyk",
+        mpIdleSub: "PlayTone AI Pleýer",
+        noAudioAlert: "Bu demo aýdymda MP3 salgysy ýok.",
+        copied: "Göçürildi!",
+        navHome: "Baş",
+        navTracks: "Aýdymlar",
+        navFavs: "Halanýan",
+        navUpload: "Ýükle",
+        navChat: "Çat"
+      },
+      ru: {
+        htmlLang: "ru",
+        topTracks: "Треки",
+        eyebrow: "FLOW MUSIC • ПУБЛИЧНЫЙ КАТАЛОГ",
+        heroTitle: "Создавай и Делись — Поп и Рубаб",
+        heroSub: "Треки с обложками в общем каталоге • Доступно всем",
+        goSite: "На сайт",
+        page2: "Стр. 2",
+        aiSearchTitle: "AI Настроение и Умный Поиск",
+        searchPh: "Например: спокойный народный мотив, рэп",
+        searchBtn: "Найти",
+        catAll: "Все",
+        catFolk: "Спокойный",
+        catRap: "Бодрый рэп",
+        catTm: "Türkmençe",
+        shazamBtn: "🎧 Поиск Shazam",
+        createBtn: "✨ Добавить трек и фото",
+        featuredTitle: "Публичные треки",
+        tracksTitle: "Список треков",
+        noTracks: "Треки не найдены.",
+        favsTitle: "Избранные треки",
+        noFavs: "В избранном пока нет треков.",
+        uploadTitle: "Добавить публичный трек (Аудио + Обложка)",
+        uploadDesc: "Укажите ссылки на MP3 и обложку в GitHub или скопируйте tracks.json для всех пользователей.",
+        pickCover: "🖼️ Выбрать фото",
+        pickAudio: "🎵 Выбрать MP3",
+        addPublicBtn: "+ Добавить в каталог",
+        exportJsonBtn: "📋 Копировать tracks.json",
+        publicHint: "Важно: локальные файлы с телефона видны только вам. Чтобы треки и обложки видели все, загрузите их в GitHub и подключите tracks.json.",
+        tiktokBtn: "🎵 Поиск TikTok",
+        shareBtn: "🔗 Копировать ссылку",
+        chatTitle: "Чат и идеи",
+        roomPublic: "public — Общая комната",
+        roomSelf: "f_self — Заметки себе",
+        roomStudio: "studio — Музыкальная студия",
+        roomRelease: "release — Релизы",
+        roomGo: "Открыть",
+        msgPh: "Напишите текст или идею трека...",
+        sendBtn: "Отправить",
+        noMsgs: "В этой комнате пока нет записей.",
+        mpIdleTitle: "Трек не выбран",
+        mpIdleSub: "Плеер PlayTone AI",
+        noAudioAlert: "У этого демо-трека пока нет ссылки на MP3.",
+        copied: "Скопировано!",
+        navHome: "Главная",
+        navTracks: "Треки",
+        navFavs: "Избранное",
+        navUpload: "Загрузка",
+        navChat: "Чат"
+      },
+      tr: {
+        htmlLang: "tr",
+        topTracks: "Parçalar",
+        eyebrow: "FLOW MUSIC • GENEL KATALOG",
+        heroTitle: "Birlikte Yarat, Geniş Paylaş — Pop & Rubab",
+        heroSub: "Kapaklı parçalar genel katalogda • Herkes dinleyebilir",
+        goSite: "Siteye git",
+        page2: "Sayfa 2",
+        aiSearchTitle: "AI Ruh Hali ve Akıllı Arama",
+        searchPh: "Örneğin: sakin halk ezgisi, rap",
+        searchBtn: "Ara",
+        catAll: "Tümü",
+        catFolk: "Sakin halk",
+        catRap: "Canlı rap",
+        catTm: "Türkmençe",
+        shazamBtn: "🎧 Shazam arama",
+        createBtn: "✨ Parça & kapak ekle",
+        featuredTitle: "Genel parçalar",
+        tracksTitle: "Parça listesi",
+        noTracks: "Eşleşen parça bulunamadı.",
+        favsTitle: "Favori parçalar",
+        noFavs: "Henüz favori parça yok.",
+        uploadTitle: "Genel Parça Ekle (Ses + Kapak)",
+        uploadDesc: "Herkes görebilsin diye GitHub ses ve kapak adreslerini girin veya tracks.json dosyasını dışa aktarın.",
+        pickCover: "🖼️ Kapak seç",
+        pickAudio: "🎵 MP3 seç",
+        addPublicBtn: "+ Kataloga ekle",
+        exportJsonBtn: "📋 tracks.json kopyala (GitHub için)",
+        publicHint: "Önemli: Telefondan seçilen dosyalar yalnızca bu cihazda geçici olarak açılır. Herkes görebilsin diye dosyaları GitHub'a yükleyin ve tracks.json dosyasına ekleyin.",
+        tiktokBtn: "🎵 TikTok arama",
+        shareBtn: "🔗 Bağlantıyı kopyala",
+        chatTitle: "Sohbet ve fikirler",
+        roomPublic: "public — Genel oda",
+        roomSelf: "f_self — Kişisel not",
+        roomStudio: "studio — Müzik stüdyosu",
+        roomRelease: "release — Yayınlar",
+        roomGo: "Git",
+        msgPh: "Şarkı sözü veya fikir yazın...",
+        sendBtn: "Gönder",
+        noMsgs: "Bu odada henüz mesaj yok.",
+        mpIdleTitle: "Parça seçilmedi",
+        mpIdleSub: "PlayTone AI Oynatıcı",
+        noAudioAlert: "Bu demo parçanın MP3 adresi henüz yok.",
+        copied: "Kopyalandı!",
+        navHome: "Ana sayfa",
+        navTracks: "Parçalar",
+        navFavs: "Favoriler",
+        navUpload: "Yükle",
+        navChat: "Sohbet"
+      },
+      en: {
+        htmlLang: "en",
+        topTracks: "Tracks",
+        eyebrow: "FLOW MUSIC • PUBLIC CATALOG",
+        heroTitle: "Create Together, Share Wide — Pop & Rubob",
+        heroSub: "Tracks with cover art in a public catalog • Visible to everyone",
+        goSite: "Open site",
+        page2: "Page 2",
+        aiSearchTitle: "AI Mood & Smart Search",
+        searchPh: "e.g. calm folk melody, rap",
+        searchBtn: "Search",
+        catAll: "All",
+        catFolk: "Calm folk",
+        catRap: "Upbeat rap",
+        catTm: "Türkmençe",
+        shazamBtn: "🎧 Shazam search",
+        createBtn: "✨ Add track & cover",
+        featuredTitle: "Public tracks",
+        tracksTitle: "Track list",
+        noTracks: "No matching tracks.",
+        favsTitle: "Favorite tracks",
+        noFavs: "No favorite tracks yet.",
+        uploadTitle: "Add Public Track (Audio + Cover)",
+        uploadDesc: "Enter GitHub audio and cover image URLs for everyone, or export tracks.json.",
+        pickCover: "🖼️ Pick cover",
+        pickAudio: "🎵 Pick MP3",
+        addPublicBtn: "+ Add to catalog",
+        exportJsonBtn: "📋 Copy tracks.json (for GitHub)",
+        publicHint: "Note: Local phone files are only visible on your device. For everyone to see covers and audio, upload them to GitHub and serve tracks.json.",
+        tiktokBtn: "🎵 TikTok search",
+        shareBtn: "🔗 Copy link",
+        chatTitle: "Chat & ideas",
+        roomPublic: "public — Public room",
+        roomSelf: "f_self — Notes to self",
+        roomStudio: "studio — Music studio",
+        roomRelease: "release — Releases",
+        roomGo: "Open",
+        msgPh: "Write lyrics or a track idea...",
+        sendBtn: "Send",
+        noMsgs: "No messages in this room yet.",
+        mpIdleTitle: "No track selected",
+        mpIdleSub: "PlayTone AI Player",
+        noAudioAlert: "This demo track has no MP3 URL yet.",
+        copied: "Copied!",
+        navHome: "Home",
+        navTracks: "Tracks",
+        navFavs: "Favorites",
+        navUpload: "Upload",
+        navChat: "Chat"
+      }
+    };
+
+    const audioEl = document.getElementById("audioEl");
+    const audioInput = document.getElementById("audioInput");
+    const coverFileInput = document.getElementById("coverFileInput");
+    const mpCover = document.getElementById("mpCover");
+    const mpTitle = document.getElementById("mpTitle");
+    const mpSub = document.getElementById("mpSub");
+    const playToggleBtn = document.getElementById("playToggleBtn");
+    const homeTracksContainer = document.getElementById("homeTracksContainer");
+    const tracksContainer = document.getElementById("tracksContainer");
+    const favsContainer = document.getElementById("favsContainer");
+    const roomSelect = document.getElementById("roomSelect");
+    const roomLabel = document.getElementById("roomLabel");
+    const msgsBox = document.getElementById("msgsBox");
+    const msgForm = document.getElementById("msgForm");
+    const msgInput = document.getElementById("msgInput");
+    const searchInput = document.getElementById("searchInput");
+    const langBtn = document.getElementById("langBtn");
+
+    let currentLang = localStorage.getItem(STORAGE_KEY + "lang") || "uz";
+    if (!I18N[currentLang]) currentLang = "uz";
+    let tracks = [...DEFAULT_TRACKS];
+    let favIds = JSON.parse(localStorage.getItem(STORAGE_KEY + "favs") || "[]");
+    let activeId = null;
+    let activeCat = "all";
+    let pickedCoverDataUrl = "";
+    let currentRoom = new URLSearchParams(window.location.search).get("room") || "public";
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.uz[key] || key;
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function renderCoverHtml(coverUrl, cls) {
+      if (coverUrl) {
+        return `<img class="${cls}" src="${escapeHtml(coverUrl)}" alt="" />`;
+      }
+      return `<div class="${cls}">♪</div>`;
+    }
+
+    function applyLang(lang) {
+      currentLang = I18N[lang] ? lang : "uz";
+      localStorage.setItem(STORAGE_KEY + "lang", currentLang);
+      document.documentElement.lang = t("htmlLang");
+      langBtn.textContent = currentLang.toUpperCase();
+      document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+      if (!activeId) {
+        mpTitle.textContent = t("mpIdleTitle");
+        mpSub.textContent = t("mpIdleSub");
+      }
+      renderAllTracks();
+      renderFavs();
+      renderMsgs();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      const view = document.getElementById("view-" + tab);
+      if (view) view.classList.add("active");
+      const btn = document.querySelector('.nav-btn[data-tab="' + tab + '"]');
+      if (btn) btn.classList.add("active");
+      if (tab === "tracks" || tab === "home") renderAllTracks();
+      if (tab === "favs") renderFavs();
+      if (tab === "chat") renderMsgs();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    window.switchTab = switchTab;
+
+    function safeReplaceRoom(room) {
+      currentRoom = room;
+      roomSelect.value = room;
+      roomLabel.textContent = room;
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("room", room);
+        window.history.replaceState({}, "", url.pathname + url.search);
+      } catch (_) {}
+      renderMsgs();
+    }
+
+    function setMiniPlayerCover(coverUrl) {
+      if (coverUrl) {
+        mpCover.innerHTML = `<img src="${escapeHtml(coverUrl)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" />`;
+      } else {
+        mpCover.innerHTML = "♪";
+      }
+    }
+
+    function playTrack(id) {
+      const tr = tracks.find(x => x.id === id);
+      if (!tr) return;
+      activeId = id;
+      mpTitle.textContent = tr.title;
+      mpSub.textContent = tr.artist;
+      setMiniPlayerCover(tr.coverUrl);
+      if (!tr.audioUrl) {
+        alert(t("noAudioAlert"));
+        return;
+      }
+      audioEl.src = tr.audioUrl;
+      audioEl.play().catch(() => {});
+      playToggleBtn.textContent = "⏸";
+      renderAllTracks();
+      renderFavs();
+    }
+    window.playTrack = playTrack;
+
+    function toggleFav(id, ev) {
+      if (ev) ev.stopPropagation();
+      favIds = favIds.includes(id) ? favIds.filter(x => x !== id) : [...favIds, id];
+      localStorage.setItem(STORAGE_KEY + "favs", JSON.stringify(favIds));
+      renderAllTracks();
+      renderFavs();
+    }
+    window.toggleFav = toggleFav;
+
+    function trackItemHtml(tr) {
+      const thumb = tr.coverUrl
+        ? `<img class="thumb" src="${escapeHtml(tr.coverUrl)}" alt="" />`
+        : `<div class="thumb">♪</div>`;
+      return `
+        <div class="track-item ${tr.id === activeId ? "active" : ""}" onclick="playTrack('${tr.id}')">
+          ${thumb}
+          <div class="track-meta">
+            <div class="track-name">${escapeHtml(tr.title)}</div>
+            <div class="track-sub">${escapeHtml(tr.artist)}</div>
+          </div>
+          <button class="fav-btn" onclick="toggleFav('${tr.id}', event)">${favIds.includes(tr.id) ? "❤️" : "🤍"}</button>
+        </div>
+      `;
+    }
+
+    function filteredTracks() {
+      const q = (searchInput.value || "").trim().toLowerCase();
+      return tracks.filter(tr => {
+        const catOk = activeCat === "all" || tr.cat === activeCat;
+        const qOk = !q || tr.title.toLowerCase().includes(q) || tr.artist.toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+    }
+
+    function renderAllTracks() {
+      const list = filteredTracks();
+      const emptyHtml = '<p class="muted">' + escapeHtml(t("noTracks")) + "</p>";
+      tracksContainer.innerHTML = list.length ? list.map(trackItemHtml).join("") : emptyHtml;
+      homeTracksContainer.innerHTML = tracks.length ? tracks.slice(0, 6).map(trackItemHtml).join("") : emptyHtml;
+    }
+
+    function renderFavs() {
+      const list = tracks.filter(tr => favIds.includes(tr.id));
+      favsContainer.innerHTML = list.length
+        ? list.map(trackItemHtml).join("")
+        : '<p class="muted">' + escapeHtml(t("noFavs")) + "</p>";
+    }
+
+    coverFileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pickedCoverDataUrl = String(reader.result || "");
+        setMiniPlayerCover(pickedCoverDataUrl);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    audioInput.addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      files.forEach((file, idx) => {
+        const id = "local_" + Date.now() + "_" + idx;
+        tracks.unshift({
+          id,
+          title: file.name.replace(/\.[^/.]+$/, ""),
+          artist: (file.size / (1024 * 1024)).toFixed(1) + " MB • Local",
+          cat: "folk",
+          audioUrl: URL.createObjectURL(file),
+          coverUrl: pickedCoverDataUrl
+        });
+      });
+      renderAllTracks();
+      playTrack(tracks[0].id);
+      switchTab("tracks");
+    });
+
+    document.getElementById("addPublicTrackBtn").addEventListener("click", () => {
+      const title = document.getElementById("trackTitleInput").value.trim();
+      if (!title) return;
+      const artist = document.getElementById("trackArtistInput").value.trim() || "PlayTone AI";
+      const cat = document.getElementById("trackCatInput").value;
+      const audioUrl = document.getElementById("trackAudioUrlInput").value.trim();
+      const coverUrl = document.getElementById("trackCoverUrlInput").value.trim() || pickedCoverDataUrl;
+      const id = "pub_" + Date.now();
+      tracks.unshift({ id, title, artist, cat, audioUrl, coverUrl });
+      document.getElementById("trackTitleInput").value = "";
+      document.getElementById("trackAudioUrlInput").value = "";
+      document.getElementById("trackCoverUrlInput").value = "";
+      pickedCoverDataUrl = "";
+      renderAllTracks();
+      switchTab("tracks");
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", async () => {
+      const exportData = tracks.filter(tr => !tr.id.startsWith("local_")).map(tr => ({
+        id: tr.id,
+        title: tr.title,
+        artist: tr.artist,
+        cat: tr.cat || "folk",
+        audioUrl: tr.audioUrl || "",
+        coverUrl: tr.coverUrl || ""
+      }));
+      const jsonStr = JSON.stringify(exportData, null, 2);
+      try {
+        await navigator.clipboard.writeText(jsonStr);
+        alert(t("copied") + " (tracks.json)");
+      } catch (_) {
+        prompt("tracks.json:", jsonStr);
+      }
+    });
+
+    playToggleBtn.addEventListener("click", () => {
+      if (!audioEl.src) { switchTab("tracks"); return; }
+      if (audioEl.paused) { audioEl.play().catch(() => {}); playToggleBtn.textContent = "⏸"; }
+      else { audioEl.pause(); playToggleBtn.textContent = "▶"; }
+    });
+    audioEl.addEventListener("ended", () => { playToggleBtn.textContent = "▶"; });
+
+    document.getElementById("searchBtn").addEventListener("click", () => { switchTab("tracks"); renderAllTracks(); });
+
+    document.getElementById("catRow").addEventListener("click", (e) => {
+      const btn = e.target.closest(".cat");
+      if (!btn) return;
+      document.querySelectorAll(".cat").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      activeCat = btn.dataset.cat;
+      renderAllTracks();
+    });
+
+    document.getElementById("shazamBtn").addEventListener("click", () => {
+      const q = encodeURIComponent(searchInput.value.trim() || mpTitle.textContent || "PlayTone AI");
+      window.open("https://www.shazam.com/search/" + q, "_blank", "noopener");
+    });
+
+    document.getElementById("tiktokBtn").addEventListener("click", () => {
+      const q = encodeURIComponent(searchInput.value.trim() || mpTitle.textContent || "PlayTone AI");
+      window.open("https://www.tiktok.com/search?q=" + q, "_blank", "noopener");
+    });
+
+    document.getElementById("micBtn").addEventListener("click", () => { switchTab("home"); searchInput.focus(); });
+
+    document.getElementById("shareBtn").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(window.location.href); alert(t("copied")); }
+      catch (_) { prompt(t("shareBtn"), window.location.href); }
+    });
+
+    langBtn.addEventListener("click", () => {
+      const next = LANGS[(LANGS.indexOf(currentLang) + 1) % LANGS.length];
+      applyLang(next);
+    });
+
+    function loadMsgs() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY + "room_" + currentRoom) || "[]"); }
+      catch (_) { return []; }
+    }
+
+    function renderMsgs() {
+      const list = loadMsgs();
+      if (!list.length) {
+        msgsBox.innerHTML = '<p class="muted">' + escapeHtml(t("noMsgs")) + "</p>";
+        return;
+      }
+      msgsBox.innerHTML = list.map(m => `
+        <div class="msg"><small>${escapeHtml(m.time)}</small>${escapeHtml(m.text)}</div>
+      `).join("");
+      msgsBox.scrollTop = msgsBox.scrollHeight;
+    }
+
+    document.getElementById("roomGoBtn").addEventListener("click", () => safeReplaceRoom(roomSelect.value));
+
+    msgForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = msgInput.value.trim();
+      if (!text) return;
+      const list = loadMsgs();
+      list.push({ text, time: new Date().toLocaleTimeString() });
+      localStorage.setItem(STORAGE_KEY + "room_" + currentRoom, JSON.stringify(list));
+      msgInput.value = "";
+      renderMsgs();
+    });
+
+    // GitHub Pages'dagi ommaviy tracks.json ni avtomatik yuklash
+    fetch("./tracks.json", { cache: "no-store" })
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        if (Array.isArray(data) && data.length) {
+          tracks = data;
+          renderAllTracks();
+          renderFavs();
+        }
+      })
+      .catch(() => {});
+
+    safeReplaceRoom(currentRoom);
+    applyLang(currentLang);
+  </script>
+</body>
+</html>
