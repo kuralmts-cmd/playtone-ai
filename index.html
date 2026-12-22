@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PlayTone AI — FREE</title>
   <style>
     :root {
@@ -182,7 +182,7 @@
     .mini-player {
       position: fixed;
       left: 50%; transform: translateX(-50%);
-      bottom: 68px;
+      bottom: calc(68px + env(safe-area-inset-bottom, 0px));
       width: min(500px, calc(100% - 20px));
       background: rgba(18,22,34,0.96);
       backdrop-filter: blur(10px);
@@ -224,7 +224,7 @@
       border-top: 1px solid var(--line);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      padding: 8px 6px 10px;
+      padding: 8px 6px calc(10px + env(safe-area-inset-bottom, 0px));
       z-index: 40;
     }
     .nav-btn {
@@ -249,6 +249,22 @@
       padding: 10px 12px;
       font-size: 12px;
       line-height: 1.45;
+    }
+    @media (max-width: 560px) {
+      .hero-row { align-items: stretch; flex-direction: column; }
+      .hero-btns { flex-wrap: wrap; }
+      .hero-btns > button { flex: 1; }
+    }
+    @media (max-width: 360px) {
+      .topbar { padding: 8px 10px; }
+      .brand { gap: 7px; }
+      .brand-title { font-size: 16px; }
+      .logo-box { width: 42px; height: 42px; }
+      .chip-btn { padding: 7px 10px; }
+      .primary-pill { padding: 8px 10px; }
+      .mini-player { padding: 8px; gap: 7px; }
+      .mp-cover { width: 40px; height: 40px; }
+      .mp-controls { gap: 5px; }
     }
   </style>
 </head>
@@ -338,15 +354,15 @@
         <h2 data-i18n="uploadTitle">Ommaviy trek qo‘shish (Audio + Rasm)</h2>
         <p class="muted" data-i18n="uploadDesc">Hamma ko‘rishi uchun GitHub’dagi audio va muqova rasm havolasini kiriting yoki JSON katalog eksport qiling.</p>
         <div class="form-grid">
-          <input id="trackTitleInput" type="text" placeholder="Qo‘shiq nomi (masalan: Xorazm Rubobi)" />
-          <input id="trackArtistInput" type="text" placeholder="Ijrochi / Janr (masalan: PlayTone AI • Sokin milliy)" />
+          <input id="trackTitleInput" type="text" data-i18n-placeholder="trackTitlePh" placeholder="Qo‘shiq nomi (masalan: Xorazm Rubobi)" />
+          <input id="trackArtistInput" type="text" data-i18n-placeholder="trackArtistPh" placeholder="Ijrochi / Janr (masalan: PlayTone AI • Sokin milliy)" />
           <select id="trackCatInput">
-            <option value="folk">Sokin milliy</option>
-            <option value="rap">Sho'x rep</option>
-            <option value="tm">Türkmençe</option>
+            <option value="folk" data-i18n="catFolk">Sokin milliy</option>
+            <option value="rap" data-i18n="catRap">Sho'x rep</option>
+            <option value="tm" data-i18n="catTm">Türkmençe</option>
           </select>
-          <input id="trackAudioUrlInput" type="text" placeholder="MP3 URL (masalan: ./audio/track1.mp3)" />
-          <input id="trackCoverUrlInput" type="text" placeholder="Muqova rasm URL (masalan: ./covers/track1.jpg)" />
+          <input id="trackAudioUrlInput" type="text" data-i18n-placeholder="trackAudioPh" placeholder="MP3 URL (masalan: ./audio/track1.mp3)" />
+          <input id="trackCoverUrlInput" type="text" data-i18n-placeholder="trackCoverPh" placeholder="Muqova rasm URL (masalan: ./covers/track1.jpg)" />
           <div class="action-grid">
             <label class="tool-btn" style="cursor:pointer;">
               <span data-i18n="pickCover">🖼️ Rasm tanlash</span>
@@ -391,7 +407,7 @@
     </section>
   </div>
 
-  <div class="mini-player">
+  <div class="mini-player" id="miniPlayer">
     <div class="mp-cover" id="mpCover">♪</div>
     <div class="mp-info">
       <div class="mp-title" id="mpTitle">Trek tanlanmagan</div>
@@ -424,7 +440,7 @@
 
   <script>
     const STORAGE_KEY = "playtone_public_v1_";
-    const LANGS = ["uz", "ru", "tr", "tm", "en"];
+    const LANGS = ["uz", "ru", "tr", "tk", "en"];
 
     // Ommaviy katalog (GitHub Pages'dagi ./tracks.json bo'lsa avtomatik yuklanadi)
     const DEFAULT_TRACKS = [
@@ -455,8 +471,12 @@
         heroSub: "Muqovali treklar ommaviy katalogda • Har kim kirib tinglashi mumkin",
         goSite: "Saytga o‘t",
         page2: "2-sahifa",
-        aiSearchTitle: "AI Kayfiyat va Aqlli Qidiruv",
+        aiSearchTitle: "Treklarni qidirish",
         searchPh: "Masalan: sokin milliy kuy, rep",
+        trackTitlePh: "Qo‘shiq nomi (masalan: Xorazm Rubobi)",
+        trackArtistPh: "Ijrochi / Janr (masalan: PlayTone AI • Sokin milliy)",
+        trackAudioPh: "MP3 URL (masalan: ./audio/track1.mp3)",
+        trackCoverPh: "Muqova rasm URL (masalan: ./covers/track1.jpg)",
         searchBtn: "Qidir",
         catAll: "Hammasi",
         catFolk: "Sokin milliy",
@@ -490,6 +510,7 @@
         mpIdleTitle: "Trek tanlanmagan",
         mpIdleSub: "PlayTone AI Pleyer",
         noAudioAlert: "Bu demo trekda hali MP3 URL yo‘q. Yuklash bo‘limidan MP3 tanlang yoki URL kiriting.",
+        audioError: "Audio trekni ijro etib bo‘lmadi. Havola yoki formatni tekshiring.",
         copied: "Nusxalandi!",
         navHome: "Bosh",
         navTracks: "Treklar",
@@ -497,7 +518,7 @@
         navUpload: "Yuklash",
         navChat: "Chat"
       },
-      tm: {
+      tk: {
         htmlLang: "tk",
         topTracks: "Aýdymlar",
         eyebrow: "FLOW MUSIC • KÖPÇÜLIK KATALOGY",
@@ -505,8 +526,12 @@
         heroSub: "Daşky suratly aýdymlar katalogda • Ähli adam diňläp biler",
         goSite: "Saýta geç",
         page2: "2-nji sahypa",
-        aiSearchTitle: "AI Keýp we Akylly Gözleg",
+        aiSearchTitle: "Aýdymlary gözlemek",
         searchPh: "Mysal: asuda milli saz, rep",
+        trackTitlePh: "Aýdymyň ady (mysal: Horezm Rubaby)",
+        trackArtistPh: "Ýerine ýetiriji / Žanr",
+        trackAudioPh: "MP3 salgysy (mysal: ./audio/track1.mp3)",
+        trackCoverPh: "Suratyň salgysy (mysal: ./covers/track1.jpg)",
         searchBtn: "Gözle",
         catAll: "Ählisi",
         catFolk: "Asuda milli",
@@ -540,6 +565,7 @@
         mpIdleTitle: "Aýdym saýlanmadyk",
         mpIdleSub: "PlayTone AI Pleýer",
         noAudioAlert: "Bu demo aýdymda MP3 salgysy ýok.",
+        audioError: "Aýdym çalnyp bilinmedi. Salgyny ýa-da faýl görnüşini barlaň.",
         copied: "Göçürildi!",
         navHome: "Baş",
         navTracks: "Aýdymlar",
@@ -555,8 +581,12 @@
         heroSub: "Треки с обложками в общем каталоге • Доступно всем",
         goSite: "На сайт",
         page2: "Стр. 2",
-        aiSearchTitle: "AI Настроение и Умный Поиск",
+        aiSearchTitle: "Поиск треков",
         searchPh: "Например: спокойный народный мотив, рэп",
+        trackTitlePh: "Название песни (например: Хорезмский рубаб)",
+        trackArtistPh: "Исполнитель / жанр",
+        trackAudioPh: "Ссылка MP3 (например: ./audio/track1.mp3)",
+        trackCoverPh: "Ссылка на обложку (например: ./covers/track1.jpg)",
         searchBtn: "Найти",
         catAll: "Все",
         catFolk: "Спокойный",
@@ -590,6 +620,7 @@
         mpIdleTitle: "Трек не выбран",
         mpIdleSub: "Плеер PlayTone AI",
         noAudioAlert: "У этого демо-трека пока нет ссылки на MP3.",
+        audioError: "Не удалось воспроизвести трек. Проверьте ссылку или формат файла.",
         copied: "Скопировано!",
         navHome: "Главная",
         navTracks: "Треки",
@@ -605,8 +636,12 @@
         heroSub: "Kapaklı parçalar genel katalogda • Herkes dinleyebilir",
         goSite: "Siteye git",
         page2: "Sayfa 2",
-        aiSearchTitle: "AI Ruh Hali ve Akıllı Arama",
+        aiSearchTitle: "Parça ara",
         searchPh: "Örneğin: sakin halk ezgisi, rap",
+        trackTitlePh: "Şarkı adı (ör. Hârezm Rubabı)",
+        trackArtistPh: "Sanatçı / tür",
+        trackAudioPh: "MP3 bağlantısı (ör. ./audio/track1.mp3)",
+        trackCoverPh: "Kapak bağlantısı (ör. ./covers/track1.jpg)",
         searchBtn: "Ara",
         catAll: "Tümü",
         catFolk: "Sakin halk",
@@ -640,6 +675,7 @@
         mpIdleTitle: "Parça seçilmedi",
         mpIdleSub: "PlayTone AI Oynatıcı",
         noAudioAlert: "Bu demo parçanın MP3 adresi henüz yok.",
+        audioError: "Parça çalınamadı. Bağlantıyı veya dosya biçimini kontrol edin.",
         copied: "Kopyalandı!",
         navHome: "Ana sayfa",
         navTracks: "Parçalar",
@@ -655,8 +691,12 @@
         heroSub: "Tracks with cover art in a public catalog • Visible to everyone",
         goSite: "Open site",
         page2: "Page 2",
-        aiSearchTitle: "AI Mood & Smart Search",
+        aiSearchTitle: "Track search",
         searchPh: "e.g. calm folk melody, rap",
+        trackTitlePh: "Track title (e.g. Khorezm Rubab)",
+        trackArtistPh: "Artist / genre",
+        trackAudioPh: "MP3 URL (e.g. ./audio/track1.mp3)",
+        trackCoverPh: "Cover URL (e.g. ./covers/track1.jpg)",
         searchBtn: "Search",
         catAll: "All",
         catFolk: "Calm folk",
@@ -690,6 +730,7 @@
         mpIdleTitle: "No track selected",
         mpIdleSub: "PlayTone AI Player",
         noAudioAlert: "This demo track has no MP3 URL yet.",
+        audioError: "Could not play this track. Check the URL or file format.",
         copied: "Copied!",
         navHome: "Home",
         navTracks: "Tracks",
@@ -718,10 +759,11 @@
     const langBtn = document.getElementById("langBtn");
 
     let currentLang = localStorage.getItem(STORAGE_KEY + "lang") || "uz";
+    if (currentLang === "tm") currentLang = "tk";
     if (!I18N[currentLang]) currentLang = "uz";
     let tracks = [...DEFAULT_TRACKS];
     let favIds = JSON.parse(localStorage.getItem(STORAGE_KEY + "favs") || "[]");
-    let activeId = null;
+    let activeId = localStorage.getItem(STORAGE_KEY + "activeTrack") || null;
     let activeCat = "all";
     let pickedCoverDataUrl = "";
     let currentRoom = new URLSearchParams(window.location.search).get("room") || "public";
@@ -744,6 +786,7 @@
     }
 
     function applyLang(lang) {
+      if (lang === "tm") lang = "tk";
       currentLang = I18N[lang] ? lang : "uz";
       localStorage.setItem(STORAGE_KEY + "lang", currentLang);
       document.documentElement.lang = t("htmlLang");
@@ -764,6 +807,10 @@
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       const view = document.getElementById("view-" + tab);
       if (view) view.classList.add("active");
+      const miniPlayer = document.getElementById("miniPlayer");
+      if (miniPlayer) {
+        miniPlayer.style.display = (tab === "home" || tab === "tracks" || tab === "favs") ? "flex" : "none";
+      }
       const btn = document.querySelector('.nav-btn[data-tab="' + tab + '"]');
       if (btn) btn.classList.add("active");
       if (tab === "tracks" || tab === "home") renderAllTracks();
@@ -793,22 +840,51 @@
       }
     }
 
-    function playTrack(id) {
+    function restoreMiniPlayer() {
+      if (!activeId) return;
+      const tr = tracks.find(track => track.id === activeId);
+      if (!tr) {
+        activeId = null;
+        localStorage.removeItem(STORAGE_KEY + "activeTrack");
+        mpTitle.textContent = t("mpIdleTitle");
+        mpSub.textContent = t("mpIdleSub");
+        setMiniPlayerCover("");
+        return;
+      }
+      mpTitle.textContent = tr.title;
+      mpSub.textContent = tr.artist;
+      setMiniPlayerCover(tr.coverUrl);
+      renderAllTracks();
+      renderFavs();
+    }
+
+    async function playTrack(id) {
       const tr = tracks.find(x => x.id === id);
       if (!tr) return;
       activeId = id;
+      localStorage.setItem(STORAGE_KEY + "activeTrack", id);
       mpTitle.textContent = tr.title;
       mpSub.textContent = tr.artist;
       setMiniPlayerCover(tr.coverUrl);
       if (!tr.audioUrl) {
+        audioEl.pause();
+        audioEl.removeAttribute("src");
+        audioEl.load();
+        playToggleBtn.textContent = "▶";
         alert(t("noAudioAlert"));
         return;
       }
       audioEl.src = tr.audioUrl;
-      audioEl.play().catch(() => {});
-      playToggleBtn.textContent = "⏸";
       renderAllTracks();
       renderFavs();
+      try {
+        await audioEl.play();
+        playToggleBtn.textContent = "⏸";
+      } catch (error) {
+        playToggleBtn.textContent = "▶";
+        alert(t("audioError"));
+        console.error("Could not play track:", error);
+      }
     }
     window.playTrack = playTrack;
 
@@ -841,7 +917,7 @@
       const q = (searchInput.value || "").trim().toLowerCase();
       return tracks.filter(tr => {
         const catOk = activeCat === "all" || tr.cat === activeCat;
-        const qOk = !q || tr.title.toLowerCase().includes(q) || tr.artist.toLowerCase().includes(q);
+        const qOk = !q || String(tr.title || "").toLowerCase().includes(q) || String(tr.artist || "").toLowerCase().includes(q);
         return catOk && qOk;
       });
     }
@@ -850,7 +926,8 @@
       const list = filteredTracks();
       const emptyHtml = '<p class="muted">' + escapeHtml(t("noTracks")) + "</p>";
       tracksContainer.innerHTML = list.length ? list.map(trackItemHtml).join("") : emptyHtml;
-      homeTracksContainer.innerHTML = tracks.length ? tracks.slice(0, 6).map(trackItemHtml).join("") : emptyHtml;
+      const featuredTracks = list.slice(0, 6);
+      homeTracksContainer.innerHTML = featuredTracks.length ? featuredTracks.map(trackItemHtml).join("") : emptyHtml;
     }
 
     function renderFavs() {
@@ -927,12 +1004,19 @@
 
     playToggleBtn.addEventListener("click", () => {
       if (!audioEl.src) { switchTab("tracks"); return; }
-      if (audioEl.paused) { audioEl.play().catch(() => {}); playToggleBtn.textContent = "⏸"; }
+      if (audioEl.paused) {
+        audioEl.play().then(() => { playToggleBtn.textContent = "⏸"; }).catch(error => {
+          playToggleBtn.textContent = "▶";
+          alert(t("audioError"));
+          console.error("Could not resume track:", error);
+        });
+      }
       else { audioEl.pause(); playToggleBtn.textContent = "▶"; }
     });
     audioEl.addEventListener("ended", () => { playToggleBtn.textContent = "▶"; });
 
     document.getElementById("searchBtn").addEventListener("click", () => { switchTab("tracks"); renderAllTracks(); });
+    searchInput.addEventListener("input", renderAllTracks);
 
     document.getElementById("catRow").addEventListener("click", (e) => {
       const btn = e.target.closest(".cat");
@@ -997,18 +1081,40 @@
 
     // GitHub Pages'dagi ommaviy tracks.json ni avtomatik yuklash
     fetch("./tracks.json", { cache: "no-store" })
-      .then(r => (r.ok ? r.json() : null))
-      .then(data => {
-        if (Array.isArray(data) && data.length) {
-          tracks = data;
-          renderAllTracks();
-          renderFavs();
-        }
+      .then(r => {
+        if (r.status === 404) return null;
+        if (!r.ok) throw new Error(`tracks.json request failed: ${r.status}`);
+        return r.json();
       })
-      .catch(() => {});
+      .then(data => {
+        if (data === null) return;
+        if (!Array.isArray(data)) throw new TypeError("tracks.json must contain an array");
+        const validTracks = data.filter(tr =>
+          tr && typeof tr === "object" &&
+          typeof tr.id === "string" && /^[\w-]+$/.test(tr.id) &&
+          typeof tr.title === "string" &&
+          typeof tr.artist === "string" &&
+          (tr.audioUrl === undefined || typeof tr.audioUrl === "string") &&
+          (tr.coverUrl === undefined || typeof tr.coverUrl === "string")
+        ).map(tr => ({
+          ...tr,
+          cat: typeof tr.cat === "string" ? tr.cat : "folk",
+          audioUrl: tr.audioUrl || "",
+          coverUrl: tr.coverUrl || ""
+        }));
+        if (validTracks.length !== data.length) {
+          console.warn("Some tracks in tracks.json were skipped because their fields were invalid.");
+        }
+        tracks = validTracks;
+        renderAllTracks();
+        renderFavs();
+        restoreMiniPlayer();
+      })
+      .catch(error => console.error("Could not load tracks.json:", error));
 
     safeReplaceRoom(currentRoom);
     applyLang(currentLang);
+    restoreMiniPlayer();
   </script>
 </body>
 </html>
