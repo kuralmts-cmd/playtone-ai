@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlayTone AI — Studio & Player (v39)</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #141923;
+      --panel-2: #1c2331;
+      --text: #eef2f7;
+      --muted: #9aa6b8;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --ok: #22c55e;
+      --border: rgba(255,255,255,.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #171f30 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      gap: 16px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-weight: 800; color: #061018;
+    }
+    .pill {
+      font-size: 12px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(34,197,94,.14); color: #86efac; border: 1px solid rgba(34,197,94,.3);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+    h2 { margin: 0; font-size: 16px; }
+    .muted { color: var(--muted); font-size: 13px; margin: 0; }
+    .cover-box {
+      display: flex; gap: 14px; align-items: center;
+      background: var(--panel-2); border-radius: 12px; padding: 12px;
+    }
+    .cover {
+      width: 72px; height: 72px; border-radius: 10px; object-fit: cover;
+      background: linear-gradient(135deg, #1e293b, #334155);
+      display: grid; place-items: center; font-size: 24px; flex-shrink: 0;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, .btn {
+      appearance: none; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text);
+      padding: 9px 13px; border-radius: 10px; font-size: 13px;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #071019; font-weight: 700; border: none;
+    }
+    input, textarea, select {
+      width: 100%; background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 14px;
+    }
+    .track-list { display: grid; gap: 8px; max-height: 260px; overflow: auto; }
+    .track-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px 12px; border-radius: 10px; background: var(--panel-2);
+      border: 1px solid transparent; cursor: pointer;
+    }
+    .track-item.active { border-color: var(--accent); }
+    .msgs {
+      display: grid; gap: 8px; max-height: 240px; overflow: auto;
+      background: var(--panel-2); border-radius: 12px; padding: 10px;
+    }
+    .msg { padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.05); font-size: 13px; }
+    .msg small { color: var(--muted); display: block; margin-bottom: 3px; }
+    audio { width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">PT</div>
+        <div>
+          <div style="font-weight:700;font-size:18px;">PlayTone AI</div>
+          <div class="muted">GitHub Pages Mobil Versiya • v39</div>
+        </div>
+      </div>
+      <span class="pill" id="roomBadge">Xona: f_self</span>
+    </header>
+
+    <section class="card">
+      <div class="cover-box">
+        <div class="cover" id="coverView">♪</div>
+        <div style="min-width:0;flex:1;">
+          <div id="trackTitle" style="font-weight:700;font-size:16px;">Trek tanlanmagan</div>
+          <div id="trackArtist" class="muted">MP3 yuklang yoki havola qo‘shing</div>
+        </div>
+      </div>
+      <audio id="audioPlayer" controls preload="metadata"></audio>
+      <div class="row">
+        <label class="btn" style="cursor:pointer;">
+          MP3 / Audio yuklash
+          <input id="audioInput" type="file" accept="audio/*" multiple hidden />
+        </label>
+        <button id="shazamBtn">Shazam qidiruv</button>
+        <button id="tiktokBtn">TikTok qidiruv</button>
+        <button id="shareRoomBtn">Xona havolasini nusxalash</button>
+        <button id="resetHomeBtn">Bosh sahifaga qaytish</button>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Pleylist</h2>
+        <div id="trackList" class="track-list">
+          <div class="muted">Hali trek yo‘q. Yuqoridan audio fayl tanlang.</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Xona va eslatmalar (f_self)</h2>
+        <div class="row">
+          <select id="roomSelect" style="flex:1;">
+            <option value="f_self">f_self — O‘ziga yozish</option>
+            <option value="studio">studio — Musiqa studiyasi</option>
+            <option value="release">release — Relizlar</option>
+          </select>
+          <button id="switchRoomBtn">O‘tish</button>
+        </div>
+        <div id="messagesBox" class="msgs"></div>
+        <form id="msgForm" class="row">
+          <input id="msgInput" placeholder="Xabar yoki trek g‘oyasi yozing..." required style="flex:1;" />
+          <button class="primary" type="submit">Yuborish</button>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_PREFIX = "playtone_v39_";
+    const audioPlayer = document.getElementById("audioPlayer");
+    const audioInput = document.getElementById("audioInput");
+    const trackListEl = document.getElementById("trackList");
+    const trackTitleEl = document.getElementById("trackTitle");
+    const trackArtistEl = document.getElementById("trackArtist");
+    const coverViewEl = document.getElementById("coverView");
+    const roomSelect = document.getElementById("roomSelect");
+    const roomBadge = document.getElementById("roomBadge");
+    const messagesBox = document.getElementById("messagesBox");
+    const msgForm = document.getElementById("msgForm");
+    const msgInput = document.getElementById("msgInput");
+
+    let tracks = [];
+    let activeIndex = -1;
+    let currentRoom = getRoomFromUrl();
+
+    function getRoomFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get("room") || "f_self";
+    }
+
+    function setRoomUrl(room) {
+      currentRoom = room;
+      roomSelect.value = room;
+      roomBadge.textContent = "Xona: " + room;
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("room", room);
+        window.history.replaceState({}, "", url.pathname + url.search);
+      } catch (_) {}
+      renderMessages();
+    }
+
+    function loadMessages() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_PREFIX + "room_" + currentRoom) || "[]");
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveMessages(list) {
+      localStorage.setItem(STORAGE_PREFIX + "room_" + currentRoom, JSON.stringify(list));
+    }
+
+    function renderMessages() {
+      const list = loadMessages();
+      if (!list.length) {
+        messagesBox.innerHTML = '<div class="muted">Bu xonada hali yozuv yo‘q.</div>';
+        return;
+      }
+      messagesBox.innerHTML = list.map(m => `
+        <div class="msg">
+          <small>${escapeHtml(m.time)}</small>
+          ${escapeHtml(m.text)}
+        </div>
+      `).join("");
+      messagesBox.scrollTop = messagesBox.scrollHeight;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function selectTrack(index) {
+      const t = tracks[index];
+      if (!t) return;
+      activeIndex = index;
+      audioPlayer.src = t.url;
+      trackTitleEl.textContent = t.title;
+      trackArtistEl.textContent = t.artist || "Mahalliy fayl";
+      if (t.coverUrl) {
+        coverViewEl.innerHTML = `<img src="${t.coverUrl}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px;">`;
+      } else {
+        coverViewEl.textContent = "♪";
+      }
+      renderTracks();
+      audioPlayer.play().catch(() => {});
+    }
+
+    function renderTracks() {
+      if (!tracks.length) {
+        trackListEl.innerHTML = '<div class="muted">Hali trek yo‘q. Yuqoridan audio fayl tanlang.</div>';
+        return;
+      }
+      trackListEl.innerHTML = tracks.map((t, i) => `
+        <div class="track-item ${i === activeIndex ? "active" : ""}" onclick="window.__playTrack(${i})">
+          <div style="min-width:0;">
+            <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(t.title)}</div>
+            <div class="muted">${escapeHtml(t.artist || "Audio")}</div>
+          </div>
+          <span>▶</span>
+        </div>
+      `).join("");
+    }
+    window.__playTrack = selectTrack;
+
+    audioInput.addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const startIdx = tracks.length;
+      files.forEach(file => {
+        const cleanName = file.name.replace(/\.[^/.]+$/, "");
+        tracks.push({
+          title: cleanName,
+          artist: (file.size / (1024 * 1024)).toFixed(1) + " MB",
+          url: URL.createObjectURL(file),
+          coverUrl: ""
+        });
+      });
+      renderTracks();
+      if (activeIndex === -1) selectTrack(startIdx);
+    });
+
+    document.getElementById("switchRoomBtn").addEventListener("click", () => {
+      setRoomUrl(roomSelect.value);
+    });
+
+    document.getElementById("resetHomeBtn").addEventListener("click", () => {
+      setRoomUrl("f_self");
+    });
+
+    msgForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = msgInput.value.trim();
+      if (!text) return;
+      const list = loadMessages();
+      list.push({ text, time: new Date().toLocaleTimeString() });
+      saveMessages(list);
+      msgInput.value = "";
+      renderMessages();
+    });
+
+    document.getElementById("shazamBtn").addEventListener("click", () => {
+      const q = encodeURIComponent(trackTitleEl.textContent || "PlayTone AI");
+      window.open("https://www.shazam.com/search/" + q, "_blank", "noopener");
+    });
+
+    document.getElementById("tiktokBtn").addEventListener("click", () => {
+      const q = encodeURIComponent(trackTitleEl.textContent || "PlayTone AI");
+      window.open("https://www.tiktok.com/search?q=" + q, "_blank", "noopener");
+    });
+
+    document.getElementById("shareRoomBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        alert("Xona havolasi nusxalandi!");
+      } catch (_) {
+        prompt("Havolani nusxalang:", window.location.href);
+      }
+    });
+
+    setRoomUrl(currentRoom);
+    renderTracks();
+  </script>
+</body>
+</html>
